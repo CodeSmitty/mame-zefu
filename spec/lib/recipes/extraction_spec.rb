@@ -3,7 +3,7 @@
 require 'rails_helper'
 
 RSpec.describe Recipes::Extraction do
-  let(:valid_image_file) { Rails.root.join('spec/fixtures/files/test.png').to_s }
+  let(:valid_image_file) { file_fixture('test.png').to_s }
 
   describe '.from_file' do
     subject(:from_file) { described_class.from_file(valid_image_file) }
