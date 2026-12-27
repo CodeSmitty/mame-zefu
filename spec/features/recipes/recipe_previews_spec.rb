@@ -20,7 +20,7 @@ RSpec.feature 'Recipe previews' do
     allow(Recipes::Import).to receive(:new).and_return(import_service)
     allow(Recipes::Extraction).to receive(:enabled?).and_return(true)
     allow(Feature).to receive_messages(ingredient_parsing_enabled?: true, recipe_scaling_enabled?: true)
-    allow(Down).to receive(:download) { Rails.root.join('spec/fixtures/files/test.png').open }
+    allow(Down).to receive(:download) { file_fixture('test.png').open }
   end
 
   context 'when previewing a web import' do

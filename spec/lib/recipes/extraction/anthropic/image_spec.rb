@@ -3,7 +3,7 @@
 require 'rails_helper'
 
 RSpec.describe Recipes::Extraction::Anthropic::Image do
-  let(:image_file) { Rails.root.join('spec/fixtures/files/test.png').to_s }
+  let(:image_file) { file_fixture('test.png').to_s }
   let(:media_type) { 'image/png' }
   let(:image) { instance_double(MiniMagick::Image) }
   let(:service) { described_class.new(image_file:, media_type:) }

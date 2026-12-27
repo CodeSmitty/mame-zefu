@@ -3,7 +3,7 @@
 require 'rails_helper'
 
 RSpec.describe Recipes::Extraction::Anthropic do
-  let(:service) { described_class.new(image_file: 'spec/fixtures/files/test.png', media_type: 'image/png') }
+  let(:service) { described_class.new(image_file: file_fixture('test.png').to_s, media_type: 'image/png') }
   let(:default_string_fields) do
     {
       'yield' => '',

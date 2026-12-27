@@ -33,7 +33,7 @@ RSpec.feature 'User edits recipe details with JavaScript', :js do
   scenario 'previews an uploaded image and cancels the selection' do # rubocop:disable RSpec/ExampleLength
     preview = find('[data-image-target="previewImage"]')
     original_src = preview[:src]
-    attach_file 'upload-image-input', Rails.root.join('spec/fixtures/files/test.png'), make_visible: true
+    attach_file 'upload-image-input', file_fixture('test.png'), make_visible: true
 
     expect(page).to have_css('[data-image-target="previewImage"][src^="data:image/png"]')
     find('[data-image-target="deleteButton"]').click
@@ -43,7 +43,7 @@ RSpec.feature 'User edits recipe details with JavaScript', :js do
 
   scenario 'deletes an existing image' do # rubocop:disable RSpec/ExampleLength
     recipe = create(:recipe, user: user)
-    Rails.root.join('spec/fixtures/files/test.png').open do |file|
+    file_fixture('test.png').open do |file|
       recipe.image.attach(io: file, filename: 'test.png')
     end
     visit edit_recipe_path(recipe)
