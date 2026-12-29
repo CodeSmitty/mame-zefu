@@ -12,4 +12,8 @@ if [ "$#" -eq 0 ]; then
   exit 1
 fi
 
-compose_web ./bin/rails "$@"
+if [ "$1" = "assets:precompile" ]; then
+  compose_run_checks ./bin/rails "$@"
+else
+  compose_web ./bin/rails "$@"
+fi

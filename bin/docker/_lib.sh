@@ -13,6 +13,10 @@ compose_run_web() {
   docker compose run --rm web "$@"
 }
 
+compose_run_checks() {
+  docker compose run --rm --no-deps -T checks "$@"
+}
+
 compose_exec_web() {
   docker compose exec web "$@"
 }
