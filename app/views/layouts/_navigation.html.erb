@@ -1,7 +1,7 @@
 <nav class="w-full z-20 top-0 fixed bg-black">
   <div class="max-w-(--breakpoint-xl) flex flex-wrap items-center justify-between mx-auto p-2">
    <div class="flex items-center">
-      <%= link_to root_path, class: "group mx-4 p-[4px] rounded-full flex flex-row flex-nowrap items-center text-gray-300" do %>
+      <%= link_to root_path, class: "group mx-4 lg:mx-2 xl:mx-4 p-[4px] rounded-full flex flex-row flex-nowrap items-center text-gray-300" do %>
         <div class="size-10 mx-auto rounded-full bg-transparent flex items-center justify-center">
           <%= image_tag "Mamezefu-02.png", class: "h-full w-full object-contain rounded-full rounded-full border-2 border-gray-200 group-hover:border-secondary transform duration-500" %>
         </div>
@@ -15,83 +15,65 @@
         </svg>
     </button>
     <div class="hidden w-full max-h-[calc(100dvh-4rem)] overflow-y-auto lg:block lg:w-auto lg:max-h-none lg:overflow-visible" id="navbar-default">
-      <ul class="font-medium lg:justify-end text-gray-200 flex flex-col justify-around p-4 lg:p-0 mt-4 lg:mr-2 border border-white rounded-lg lg:flex-row rtl:space-x-reverse lg:mt-0 lg:border-0">
+      <ul class="font-medium lg:text-sm xl:text-base lg:justify-end text-gray-200 flex flex-col justify-around p-4 lg:p-0 mt-4 lg:mr-2 border border-white rounded-lg lg:flex-row rtl:space-x-reverse lg:mt-0 lg:border-0">
         <% if signed_in? %>
           <li>
-            <%= link_to new_recipe_path, class: "group relative block flex items-center mt-3 px-3 text-gray-200" do %>
-              <span class="flex items-center">
-                <%= render_icon "outline/pencil_square", classes: "h-5 w-5 mx-1 transition-colors duration-300 group-hover:text-secondary" %>
-                <span class="relative overflow-hidden whitespace-nowrap">
-                  <span class="block whitespace-nowrap transition-colors duration-300 group-hover:text-transparent">Create</span>
-                  <span class="absolute inset-0 whitespace-nowrap text-secondary transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-400 flex items-center justify-start">
-                    Create
-                  </span>
-                </span>
-              </span>
-              <span class="absolute bottom-0 left-3 right-3 h-0.5 bg-secondary transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span>
-            <% end %>
+            <details class="relative">
+              <summary class="group flex cursor-pointer list-none items-center mt-3 px-3 lg:px-1 xl:px-3 text-gray-200 hover:text-secondary">
+                <%= render_icon "outline/book_open", classes: "h-5 w-5 mx-1" %>
+                Recipes
+                <%= render_icon "outline/chevron_right", classes: "size-4! ml-1 rotate-90" %>
+              </summary>
+              <ul class="ml-6 mt-2 space-y-1 lg:absolute lg:left-0 lg:top-full lg:z-30 lg:ml-0 lg:mt-1 lg:min-w-48 lg:rounded-lg lg:border lg:border-gray-600 lg:bg-black lg:p-2 lg:shadow-lg">
+                <li>
+                  <%= link_to recipes_path, class: "flex items-center rounded-md px-3 py-2 hover:bg-gray-800 hover:text-secondary" do %>
+                    <%= render_icon "outline/magnifying_glass", classes: "size-5! me-2" %> Search
+                  <% end %>
+                </li>
+                <li>
+                  <%= link_to new_recipe_path, class: "flex items-center rounded-md px-3 py-2 hover:bg-gray-800 hover:text-secondary" do %>
+                    <%= render_icon "outline/pencil_square", classes: "size-5! me-2" %> Create
+                  <% end %>
+                </li>
+                <li>
+                  <%= link_to web_search_recipes_path, class: "flex items-center rounded-md px-3 py-2 hover:bg-gray-800 hover:text-secondary" do %>
+                    <%= render_icon "outline/globe_alt", classes: "size-5! me-2" %> Import
+                  <% end %>
+                </li>
+                <% if recipe_extraction_enabled? %>
+                  <li>
+                    <%= link_to extraction_recipes_path, class: "flex items-center rounded-md px-3 py-2 hover:bg-gray-800 hover:text-secondary" do %>
+                      <%= render_icon "outline/sparkle", classes: "size-5! me-2" %> Extract
+                    <% end %>
+                  </li>
+                <% end %>
+                <li>
+                  <%= link_to archive_upload_recipes_path, class: "flex items-center rounded-md px-3 py-2 hover:bg-gray-800 hover:text-secondary" do %>
+                    <%= render_icon "outline/arrow_up_tray", classes: "size-5! me-2" %> Upload
+                  <% end %>
+                </li>
+                <li>
+                  <%= link_to archive_download_recipes_path, class: "flex items-center rounded-md px-3 py-2 hover:bg-gray-800 hover:text-secondary" do %>
+                    <%= render_icon "outline/arrow_down_tray", classes: "size-5! me-2" %> Download
+                  <% end %>
+                </li>
+              </ul>
+            </details>
           </li>
           <li>
-            <%= link_to web_search_recipes_path, class: "group relative block flex items-center mt-3 px-3 text-gray-200" do %>
+            <%= link_to meals_path, class: "group relative block flex items-center mt-3 px-3 lg:px-1 xl:px-3 text-gray-200" do %>
               <span class="flex items-center">
-                <%= render_icon "outline/globe_alt", classes: "h-5 w-5 mx-1 transition-colors duration-300 group-hover:text-secondary" %>
+                <%= render_icon "outline/calendar", classes: "h-5 w-5 mx-1 transition-colors duration-300 group-hover:text-secondary" %>
                 <span class="relative overflow-hidden whitespace-nowrap">
-                  <span class="block whitespace-nowrap transition-colors duration-300 group-hover:text-transparent">Import</span>
-                  <span class="absolute inset-0 whitespace-nowrap text-secondary transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 flex items-center">
-                    Import
-                  </span>
+                  <span class="block whitespace-nowrap transition-colors duration-300 group-hover:text-transparent">Meal Plan</span>
+                  <span class="absolute inset-0 whitespace-nowrap text-secondary transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 flex items-center justify-start">Meal Plan</span>
                 </span>
               </span>
-              <span class="absolute bottom-0 left-3 right-3 h-0.5 bg-secondary transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span>
-            <% end %>
-          </li>
-          <% if recipe_extraction_enabled? %>
-            <li>
-              <%= link_to extraction_recipes_path, class: "group relative block flex items-center mt-3 px-3 text-gray-200" do %>
-                <span class="flex items-center">
-                  <%= render_icon "outline/sparkle", classes: "h-5 w-5 mx-1 transition-colors duration-300 group-hover:text-secondary" %>
-                  <span class="relative overflow-hidden whitespace-nowrap">
-                    <span class="block whitespace-nowrap transition-colors duration-300 group-hover:text-transparent">Extract</span>
-                    <span class="absolute inset-0 whitespace-nowrap text-secondary transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 flex items-center">
-                      Extract
-                    </span>
-                  </span>
-                </span>
-                <span class="absolute bottom-0 left-3 right-3 h-0.5 bg-secondary transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span>
-              <% end %>
-            </li>
-          <% end %>
-          <li>
-            <%= link_to archive_upload_recipes_path, class: "group relative block flex items-center mt-3 px-3 text-gray-200" do %>
-              <span class="flex items-center">
-                <%= render_icon "outline/arrow_up_tray", classes: "h-5 w-5 mx-1 transition-colors duration-300 group-hover:text-secondary" %>
-                <span class="relative overflow-hidden whitespace-nowrap">
-                  <span class="block whitespace-nowrap transition-colors duration-300 group-hover:text-transparent">Upload</span>
-                  <span class="absolute inset-0 whitespace-nowrap text-secondary transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 flex items-center">
-                    Upload
-                  </span>
-                </span>
-              </span>
-              <span class="absolute bottom-0 left-3 right-3 h-0.5 bg-secondary transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span>
-            <% end %>
-          </li>
-          <li>
-            <%= link_to archive_download_recipes_path, class: "group relative block flex items-center mt-3 px-3 text-gray-200" do %>
-              <span class="flex items-center">
-                <%= render_icon "outline/arrow_down_tray", classes: "h-5 w-5 mx-1 transition-colors duration-300 group-hover:text-secondary" %>
-                <span class="relative overflow-hidden whitespace-nowrap">
-                  <span class="block whitespace-nowrap transition-colors duration-300 group-hover:text-transparent">Download</span>
-                  <span class="absolute inset-0 whitespace-nowrap text-secondary transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 flex items-center">
-                    Download
-                  </span>
-                </span>
-              </span>
-              <span class="absolute bottom-0 left-3 right-3 h-0.5 bg-secondary transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span>
             <% end %>
           </li>
           <% if current_user&.is_admin? %>
             <li>
-              <%= link_to admin_root_path, class: "group relative block flex items-center mt-3 px-3 text-gray-200" do %>
+              <%= link_to admin_root_path, class: "group relative block flex items-center mt-3 px-3 lg:px-1 xl:px-3 text-gray-200" do %>
                 <span class="flex items-center">
                   <%= render_icon "outline/key", classes: "h-5 w-5 mx-1 transition-colors duration-300 group-hover:text-secondary" %>
                   <span class="relative overflow-hidden whitespace-nowrap">
@@ -106,7 +88,7 @@
             </li>
           <% end %>
           <li>
-            <%= button_to sign_out_path, method: :delete, class: "group relative inline-flex lg:border-l-2 border-gray-200 text-stroke-3 stroke-gray-200 text-gray-200 items-center mt-3 px-3" do %>
+            <%= button_to sign_out_path, method: :delete, class: "group relative inline-flex lg:border-l-2 border-gray-200 text-stroke-3 stroke-gray-200 text-gray-200 items-center mt-3 px-3 lg:px-1 xl:px-3" do %>
               <span class="relative z-10 flex items-center">
                 <span class="mr-1 transition-all duration-300 group-hover:text-secondary group-hover:stroke-secondary group-hover:scale-110">
                   <%= render_icon "outline/arrow_right_start_on_rectangle", classes: "h-5 w-5" %>

@@ -87,7 +87,10 @@ RSpec.feature 'User searches the recipe index', :js do
     find('.ts-control input')
     expect(page).to have_no_link('Download')
     find('button[aria-controls="navbar-default"]').click
-    within('nav') { click_link 'Download' }
+    within('nav') do
+      find('summary', text: 'Recipes').click
+      click_link 'Download'
+    end
 
     expect(page).to have_current_path('/recipes/archive/download')
     expect(page).to have_css('h1', text: 'Download Recipes')
@@ -96,6 +99,39 @@ RSpec.feature 'User searches the recipe index', :js do
     )
   ensure
     page.current_window.resize_to(1400, 1400)
+  end
+
+  scenario 'opens recipes from the mobile menu' do # rubocop:disable RSpec/ExampleLength
+    page.current_window.resize_to(390, 700)
+    visit new_meal_path(as: user)
+    find('button[aria-controls="navbar-default"]').click
+    within('nav') do
+      find('summary', text: 'Recipes').click
+      click_link 'Search'
+    end
+
+    expect(page).to have_current_path(recipes_path)
+  ensure
+    page.current_window.resize_to(1400, 1400)
+  end
+
+  scenario 'opens and closes recipe actions with the keyboard' do # rubocop:disable RSpec/ExampleLength, RSpec/MultipleExpectations
+    allow(Recipes::Extraction).to receive(:enabled?).and_return(false)
+    visit new_meal_path(as: user)
+    summary = find('nav summary', text: 'Recipes')
+
+    expect(page).to have_no_link('Search', href: recipes_path)
+    summary.send_keys(:enter)
+    within('nav details') do
+      expect(page).to have_link('Search', href: recipes_path)
+      expect(page).to have_link('Create', href: new_recipe_path)
+      expect(page).to have_link('Import', href: web_search_recipes_path)
+      expect(page).to have_link('Upload', href: archive_upload_recipes_path)
+      expect(page).to have_link('Download', href: archive_download_recipes_path)
+      expect(page).to have_no_link('Extract')
+    end
+    summary.send_keys(:enter)
+    expect(page).to have_no_link('Search', href: recipes_path)
   end
 
   scenario 'retains the larger gap on desktop' do # rubocop:disable RSpec/ExampleLength
@@ -116,6 +152,7 @@ RSpec.feature 'User searches the recipe index', :js do
     page.current_window.resize_to(320, 400)
     visit recipes_path(as: user)
     find('button[aria-controls="navbar-default"]').click
+    find('nav summary', text: 'Recipes').click
 
     expect(page.evaluate_script(<<~JS)).to be true
       document.querySelector('#navbar-default').scrollHeight > document.querySelector('#navbar-default').clientHeight
@@ -136,11 +173,15 @@ RSpec.feature 'User searches the recipe index', :js do
     page.current_window.resize_to(1024, 700)
     visit recipes_path(as: admin)
 
+    find('nav summary', text: 'Recipes').click
     expect(page).to have_link('Extract')
     expect(page).to have_link('Admin')
     expect(page).to have_link('Download', href: archive_download_recipes_path)
-    expect(page.evaluate_script("document.querySelector('nav').getBoundingClientRect().height")).to be <= 80
-    expect(page.evaluate_script('document.documentElement.scrollWidth')).to be <= 1024
+    [1024, 1280].each do |width|
+      page.current_window.resize_to(width, 700)
+      expect(page.evaluate_script("document.querySelector('nav').getBoundingClientRect().height")).to be <= 80
+      expect(page.evaluate_script('document.documentElement.scrollWidth')).to be <= width
+    end
   ensure
     page.current_window.resize_to(1400, 1400)
   end

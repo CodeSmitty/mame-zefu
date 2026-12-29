@@ -12,7 +12,10 @@ RSpec.feature 'Returning from recipe forms', :js do
     page.execute_script(<<~JS)
       history.replaceState(null, '', '#gsc.tab=0')
     JS
-    within('nav') { find("a[href='#{new_recipe_path}']").click }
+    within('nav') do
+      find('summary', text: 'Recipes').click
+      find("a[href='#{new_recipe_path}']").click
+    end
     expect(page).to have_css('h1', text: 'Create your recipe')
     wait_for_back_controller
     click_link 'Back'
@@ -41,7 +44,10 @@ RSpec.feature 'Returning from recipe forms', :js do
     page.current_window.resize_to(1200, 900)
     visit recipes_path(as: user)
     page.execute_script('window.backNavigationMarker = true')
-    within('nav') { find("a[href='#{new_recipe_path}']").click }
+    within('nav') do
+      find('summary', text: 'Recipes').click
+      find("a[href='#{new_recipe_path}']").click
+    end
     wait_for_back_controller
     click_link 'Back'
 

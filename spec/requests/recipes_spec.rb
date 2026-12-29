@@ -23,7 +23,23 @@ RSpec.describe 'Recipes' do
       get recipes_path(as: user)
 
       expect(Capybara.string(response.body)).to have_css(
-        "nav a[href='#{archive_download_recipes_path}']"
+        "nav details a[href='#{archive_download_recipes_path}']", visible: :all
+      )
+    end
+
+    it 'places a recipes menu with a book icon in the navigation' do
+      get new_recipe_path(as: user)
+
+      expect(Capybara.string(response.body)).to have_css(
+        "nav details summary svg path[d^='M12 6.042']"
+      )
+    end
+
+    it 'places recipe search with a magnifying glass in the recipes menu' do
+      get new_recipe_path(as: user)
+
+      expect(Capybara.string(response.body)).to have_css(
+        "nav details a[href='#{recipes_path}'] svg path[d^='m21 21']", visible: :all
       )
     end
 

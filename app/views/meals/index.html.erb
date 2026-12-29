@@ -1,0 +1,33 @@
+<div class="mx-auto md:w-4/5 w-full form-container lg:px-20 px-5 pb-20 lg:pb-5 pt-0">
+  <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 mb-4 lg:block">
+    <h1 class="col-start-1 row-start-1 font-bold text-2xl lg:text-4xl text-secondary text-start lg:mb-4">Meal Plan</h1>
+
+    <div class="contents lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-2">
+      <%= form_with url: meals_path, method: :get, local: true, class: "col-start-2 row-start-1 justify-self-end lg:justify-self-center flex flex-col items-center gap-2", data: { controller: "filter" } do |form| %>
+        <%= form.label :date, "Week of", class: "sr-only" %>
+        <div class="relative">
+          <%= form.date_field :date, value: @week_start, required: true, data: { action: "change->filter#throttledSubmit" }, class: "meal-plan-date-picker w-36 rounded-lg border border-secondary px-3 py-2 bg-white text-secondary font-medium cursor-pointer shadow-none! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tertiary" %>
+          <span aria-hidden="true" class="meal-plan-calendar-icon absolute inset-y-0 right-3 items-center pointer-events-none text-secondary">
+            <%= render_icon "outline/calendar", classes: "size-4!" %>
+          </span>
+        </div>
+        <noscript><%= form.submit "Show week", class: "rounded-lg border border-secondary px-3 py-2 bg-white text-secondary font-medium cursor-pointer" %></noscript>
+      <% end %>
+      <div class="fixed bottom-0 inset-x-0 z-50 flex justify-center gap-2 bg-black shadow-xl lg:static lg:z-auto lg:contents lg:bg-transparent lg:shadow-none">
+        <nav aria-label="Week navigation" class="flex items-center gap-2 lg:col-start-3 lg:row-start-1 lg:justify-self-end">
+          <%= link_to meals_path(date: @week_start - 7.days), aria: { label: "Previous week" }, class: "inline-flex items-center justify-center rounded-lg border border-transparent px-2.5 py-2 text-white hover:text-secondary lg:py-2.5 lg:border-secondary lg:bg-white lg:text-secondary lg:hover:bg-secondary lg:hover:text-white" do %>
+            <%= render_icon "outline/chevron_left" %>
+          <% end %>
+          <%= link_to meals_path(date: @week_start + 7.days), aria: { label: "Next week" }, class: "inline-flex items-center justify-center rounded-lg border border-transparent px-2.5 py-2 text-white hover:text-secondary lg:py-2.5 lg:border-secondary lg:bg-white lg:text-secondary lg:hover:bg-secondary lg:hover:text-white" do %>
+            <%= render_icon "outline/chevron_right" %>
+          <% end %>
+        </nav>
+        <%= link_to recipes_path, data: { controller: "history-back", action: "click->history-back#back" }, class: "inline-flex items-center rounded-lg border border-transparent px-3 py-2 text-white hover:text-secondary font-medium lg:col-start-1 lg:row-start-1 lg:justify-self-start lg:border-secondary lg:bg-white lg:text-secondary lg:hover:bg-secondary lg:hover:text-white" do %>
+          <%= render_icon "micro/arrow_uturn_left", classes: "me-1" %> Back
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <%= render "days", week_start: @week_start, meals: @meals %>
+</div>

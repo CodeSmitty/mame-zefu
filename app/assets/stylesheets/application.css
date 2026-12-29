@@ -20,6 +20,21 @@ textarea,
   box-shadow: 1px 2px 4px 1px rgba(206, 205, 205, 0.94) !important;
 }
 
+.meal-plan-calendar-icon {
+  display: none;
+}
+
+@supports selector(input::-webkit-calendar-picker-indicator) {
+  .meal-plan-date-picker::-webkit-calendar-picker-indicator {
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .meal-plan-calendar-icon {
+    display: flex;
+  }
+}
+
 /* nav, .edit-delete-container {
   background: rgb(43, 47, 42);
   background: radial-gradient(
