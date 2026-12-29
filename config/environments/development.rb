@@ -25,6 +25,9 @@ Rails.application.configure do
   # Make code changes take effect immediately without server restart.
   config.enable_reloading = true
 
+  # Resolve live assets instead of a potentially stale precompiled manifest.
+  config.assets.resolve_with = [:environment]
+
   # Do not eager load code on boot.
   config.eager_load = false
 

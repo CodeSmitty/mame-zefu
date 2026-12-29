@@ -1,4 +1,8 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
+
+@source '../../views';
+@source '../../helpers';
+@source '../../javascript';
 
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/aspect-ratio';
