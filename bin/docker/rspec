@@ -8,12 +8,46 @@ SCRIPT_DIR=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 cd_repo_root "$SCRIPT_DIR"
 
 POSTGRES_STARTED_BY_SCRIPT=0
+WEB_STOPPED_BY_SCRIPT=0
 
-cleanup_postgres_if_needed() {
-  if [ "$POSTGRES_STARTED_BY_SCRIPT" -eq 1 ]; then
-    docker compose stop postgres >/dev/null
+cleanup() {
+  status=$?
+  trap - EXIT INT TERM
+
+  if [ "$WEB_STOPPED_BY_SCRIPT" -eq 1 ]; then
+    echo "Restoring the development server..." >&2
+    if ! docker compose start web >/dev/null || \
+      ! docker compose exec -T web sh -c 'curl --fail --silent --retry 20 --retry-all-errors --retry-delay 2 --max-time 5 "http://127.0.0.1:${PORT:-3000}/health_check?q=ready"' || \
+      ! docker compose exec -T postgres sh -c 'pg_isready -q -U "$POSTGRES_USER" -d "$POSTGRES_DB"'; then
+      echo "Failed to restore a healthy development server; run bin/docker/dev -d and check its logs." >&2
+      if [ "$status" -eq 0 ]; then
+        status=1
+      fi
+    fi
   fi
+
+  if [ "$POSTGRES_STARTED_BY_SCRIPT" -eq 1 ]; then
+    if [ "$WEB_STOPPED_BY_SCRIPT" -eq 1 ]; then
+      echo "Keeping postgres running for the restored development server." >&2
+    elif ! docker compose stop postgres >/dev/null; then
+      echo "Failed to stop postgres started for the tests." >&2
+      if [ "$status" -eq 0 ]; then
+        status=1
+      fi
+    fi
+  fi
+
+  exit "$status"
 }
+
+case "${RSPEC_PAUSE_WEB:-0}" in
+  0|1) ;;
+  *) echo "RSPEC_PAUSE_WEB must be 0 or 1." >&2; exit 2 ;;
+esac
+
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 ensure_postgres() {
   if postgres_is_running; then
@@ -22,13 +56,17 @@ ensure_postgres() {
 
   docker compose up -d postgres >/dev/null
   POSTGRES_STARTED_BY_SCRIPT=1
-  trap cleanup_postgres_if_needed EXIT INT TERM
 }
 
 ensure_postgres
 
-if [ "$#" -eq 0 ]; then
-  compose_web env RAILS_ENV=test bundle exec rspec
-else
-  compose_web env RAILS_ENV=test bundle exec rspec "$@"
+if [ "${RSPEC_PAUSE_WEB:-0}" = "1" ] && web_is_running; then
+  echo "Checking dependencies before pausing the development server..." >&2
+  compose_run_checks bundle check
+  docker compose exec -T web bundle check
+  echo "Pausing the development server for the test run..." >&2
+  WEB_STOPPED_BY_SCRIPT=1
+  docker compose stop web >/dev/null
 fi
+
+compose_run_checks env RAILS_ENV=test bundle exec rspec "$@"

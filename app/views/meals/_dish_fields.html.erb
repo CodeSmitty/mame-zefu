@@ -1,0 +1,27 @@
+<% dish = form.object %>
+<% options = recipes.map { |recipe| [recipe.name, "recipe:#{recipe.id}"] } %>
+<% if dish.selection.start_with?("name:") %>
+  <% options.unshift([dish.name, dish.selection]) %>
+<% end %>
+<%# Cleared dishes stay editable if another field fails validation. %>
+<% pending_removal = dish.marked_for_destruction? && dish.selection.present? %>
+<div data-meal-form-target="dish" class="relative flex items-center <%= 'hidden' if pending_removal %>">
+  <div class="hidden absolute -left-7 top-1/2 -translate-y-1/2 flex-col" data-meal-form-target="reorderControls">
+    <button type="button" data-action="meal-form#moveUp" aria-label="Move dish up" class="inline-flex items-center rounded p-0.5 text-tertiary hover:text-gray-900 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed">
+      <%= render_icon "outline/chevron_left", classes: "size-4! rotate-90" %>
+      <span class="sr-only">Move dish up</span>
+    </button>
+    <button type="button" data-action="meal-form#moveDown" aria-label="Move dish down" class="inline-flex items-center rounded p-0.5 text-tertiary hover:text-gray-900 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed">
+      <%= render_icon "outline/chevron_left", classes: "size-4! -rotate-90" %>
+      <span class="sr-only">Move dish down</span>
+    </button>
+  </div>
+  <div class="dish-select flex-1 min-w-0">
+    <%= form.hidden_field :id if dish.persisted? %>
+    <%= form.label :selection, "Dish or recipe", class: "sr-only" %>
+    <%= form.select :selection, options_for_select(options, dish.selection), { include_blank: "Dish name" },
+                    data: { controller: "dish-select" }, aria: { label: "Dish or recipe" } %>
+    <%= form.hidden_field :position, data: { meal_form_target: "position" } %>
+    <%= form.hidden_field :_destroy, value: pending_removal ? "1" : "0", data: { meal_form_target: "destroy" } %>
+  </div>
+</div>

@@ -1,0 +1,14 @@
+<% meals_by_date = meals.group_by(&:date) %>
+<div id="meal-plan-days">
+  <% (week_start..week_start.end_of_week).each do |day| %>
+    <section class="border-b border-secondary hover:border-tertiary py-3" aria-label="<%= day.strftime('%A, %B %-d') %>">
+      <h2 class="font-semibold mb-2"><%= day.strftime("%A, %B %-d") %></h2>
+      <% meals_by_date.fetch(day, []).each do |meal| %>
+        <%= render "meal", meal: meal, week_start: week_start %>
+      <% end %>
+      <%= link_to new_meal_path(date: day), aria: { label: "Add meal on #{day}" }, class: "inline-flex items-center rounded-lg text-secondary hover:text-tertiary" do %>
+        <%= render_icon "mini/plus", classes: "size-5 me-1" %> Add meal
+      <% end %>
+    </section>
+  <% end %>
+</div>

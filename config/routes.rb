@@ -36,6 +36,10 @@ Rails.application.routes.draw do # rubocop:disable Metrics/BlockLength
     post 'archive/upload', on: :collection, action: :upload_archive
   end
 
+  resources :meals, except: :show do
+    patch :move, on: :member
+  end
+
   root 'recipes#index'
   resources :recipes do
     member do

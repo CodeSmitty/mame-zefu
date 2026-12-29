@@ -49,6 +49,7 @@ RSpec.feature 'User creates a recipe' do
   end
 
   scenario 'successfully' do
+    find('nav summary', text: 'Recipes').click
     home_page.new_recipe_link.click
 
     new_recipe_page.save_recipe(recipe_data)

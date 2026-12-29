@@ -1,0 +1,81 @@
+<% recipes = policy_scope(Recipe).sorted.to_a %>
+<%= form_with model: meal, id: "meal_form", class: "contents", data: { controller: "meal-form" } do |form| %>
+  <% if meal.errors.any? %>
+    <div id="error_explanation" role="alert" class="bg-red-50 text-red-500 px-3 py-2 font-medium rounded-lg mt-3">
+      <h2><%= pluralize(meal.errors.count, "error") %> prohibited this meal from being saved:</h2>
+      <ul>
+        <% meal.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="my-5">
+    <div class="relative w-40 max-w-full">
+      <%= form.date_field :date, required: true, class: "block rounded-lg px-2.5 pb-2.5 pt-5 w-full text-sm text-gray-900 bg-gray-50 border-transparent focus:outline-hidden focus:ring-0 focus:border-secondary" %>
+      <%= form.label :date, class: "absolute text-xs text-gray-500 top-1 start-2" %>
+    </div>
+    <fieldset class="mt-4">
+      <legend class="text-gray-500 font-medium mb-2">Meal type (required)</legend>
+      <div class="inline-flex max-w-full rounded-lg border border-gray-300">
+        <% Meal::TYPES.each do |type| %>
+          <% id = form.field_id(:meal_type, type) %>
+          <div class="relative border-l border-gray-300 first:rounded-l-lg first:border-l-0 last:rounded-r-lg focus-within:z-10">
+            <%= radio_button_tag form.field_name(:meal_type), type, meal.meal_type == type, id: id, required: true, class: "peer sr-only" %>
+            <%= label_tag id, type, class: "block cursor-pointer whitespace-nowrap rounded-[inherit] bg-gray-50 px-2 py-2 text-sm font-medium text-gray-900 hover:bg-gray-100 peer-checked:bg-tertiary peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-tertiary" %>
+          </div>
+        <% end %>
+      </div>
+    </fieldset>
+  </div>
+
+  <div class="my-5 relative">
+    <%= form.text_field :name, class: "block rounded-lg px-2.5 pb-2.5 pt-5 w-full text-sm text-gray-900 bg-gray-50 border-transparent appearance-none focus:outline-hidden focus:ring-0 focus:border-secondary peer", placeholder: " " %>
+    <%= form.label :name, "Menu name (optional)", class: "absolute text-sm text-gray-500 duration-300 transform -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-gray-50 px-2 peer-focus:text-tertiary peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-6 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 start-1" %>
+  </div>
+
+  <fieldset class="my-5 min-w-0">
+    <legend class="text-gray-500 font-medium mb-2">Dishes</legend>
+    <p class="text-sm text-gray-500 mb-3">Search your recipes or enter a dish name. Clear a dish to remove it when you save.</p>
+    <template data-dish-recipe-icon>
+      <span class="dish-selection-icon" role="img" aria-label="Recipe" title="Recipe">
+        <%= render_icon "outline/document_text", classes: "size-4!" %>
+      </span>
+    </template>
+    <template data-dish-manual-icon>
+      <span class="dish-selection-icon" role="img" aria-label="Manual dish" title="Manual dish">
+        <%= render_icon "outline/pencil", classes: "size-4!" %>
+      </span>
+    </template>
+    <div data-meal-form-target="dishes" class="space-y-3">
+      <% meal.meal_dishes.each_with_index.sort_by { |dish, index| [dish.position || Float::INFINITY, index] }.each do |dish, _index| %>
+        <%= form.fields_for :meal_dishes, dish do |dish_form| %>
+          <%= render "dish_fields", form: dish_form, recipes: recipes %>
+        <% end %>
+      <% end %>
+    </div>
+    <p class="sr-only" aria-live="polite" data-meal-form-target="announcement"></p>
+    <template data-meal-form-target="template">
+      <%= form.fields_for :meal_dishes, MealDish.new, child_index: "NEW_RECORD" do |dish_form| %>
+        <%= render "dish_fields", form: dish_form, recipes: recipes %>
+      <% end %>
+    </template>
+    <button type="button" data-action="meal-form#add" class="inline-flex items-center mt-3 rounded-lg text-secondary hover:text-tertiary cursor-pointer">
+      <%= render_icon "mini/plus", classes: "size-5 me-1" %> Add dish
+    </button>
+  </fieldset>
+
+<% end %>
+
+<div class="fixed bottom-0 inset-x-0 z-50 flex flex-wrap justify-center gap-2 bg-black shadow-xl lg:static lg:z-auto lg:my-6 lg:justify-start lg:bg-transparent lg:shadow-none">
+  <%= button_tag type: "submit", form: "meal_form", class: "inline-flex items-center rounded-lg py-2 px-3 border border-transparent text-white hover:text-secondary font-medium cursor-pointer lg:bg-white lg:border-secondary lg:text-secondary lg:hover:bg-secondary lg:hover:text-white" do %>
+    <%= render_icon "micro/document_check", classes: "me-1" %> Save
+  <% end %>
+  <% if meal.persisted? %>
+    <%= button_to meal_path(meal), method: :delete, form: { data: { turbo_confirm: "Delete this meal?" } }, class: "inline-flex items-center rounded-lg py-2 px-3 border border-transparent text-white hover:text-secondary font-medium cursor-pointer lg:bg-white lg:border-secondary lg:text-secondary lg:hover:bg-secondary lg:hover:text-white" do %>
+      <%= render_icon "micro/trash", classes: "me-1" %> Delete
+    <% end %>
+  <% end %>
+  <%= link_to meals_path(date: meal.date), class: "inline-flex items-center rounded-lg py-2 px-3 border border-transparent text-white hover:text-secondary font-medium cursor-pointer lg:bg-white lg:border-secondary lg:text-secondary lg:hover:bg-secondary lg:hover:text-white" do %>
+    <%= render_icon "micro/arrow_uturn_left", classes: "me-1" %> Cancel
+  <% end %>
+</div>

@@ -1,4 +1,8 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
+
+@source '../../views';
+@source '../../helpers';
+@source '../../javascript';
 
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/aspect-ratio';
@@ -41,6 +45,22 @@
 
 .ts-wrapper.plugin-remove_button .item .remove {
   @apply border-none! text-lg! leading-none! py-1! rounded-r-lg!;
+}
+
+.dish-select .ts-control {
+  @apply flex! items-center!;
+}
+
+.dish-select .ts-wrapper.plugin-remove_button .item {
+  @apply flex! items-center! max-w-full! min-w-0! m-0! p-0! border-0! bg-transparent! text-inherit!;
+}
+
+.dish-selection-name {
+  @apply min-w-0 truncate;
+}
+
+.dish-selection-icon {
+  @apply mr-2 shrink-0;
 }
 
 .ts-dropdown {

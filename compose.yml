@@ -16,6 +16,14 @@ services:
       - DB_HOST=postgres
       - CHROME_BIN=/usr/bin/chromium
       - CHROME_NO_SANDBOX=1
+  checks:
+    extends:
+      service: web
+    profiles:
+      - checks
+    mem_limit: ${CHECKS_MEMORY_LIMIT:-1536m}
+    memswap_limit: ${CHECKS_MEMORY_SWAP_LIMIT:-${CHECKS_MEMORY_LIMIT:-1536m}}
+    oom_score_adj: 500
   postgres:
     image: postgres:18-alpine
     volumes:

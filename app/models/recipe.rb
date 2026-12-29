@@ -4,6 +4,7 @@ class Recipe < ApplicationRecord
   validates :name, presence: true
   has_and_belongs_to_many :categories
   belongs_to :user
+  has_many :meal_dishes, dependent: :nullify
   has_one_attached :image
   attr_accessor :image_src
   attr_accessor :pending_category_names
@@ -11,6 +12,7 @@ class Recipe < ApplicationRecord
   before_save :ensure_pending_categories
   before_save :attach_image_from_url, if: -> { image_src.present? && !image.attached? }
   before_save :normalize_line_endings
+  before_destroy :retain_meal_dish_names, prepend: true
 
   def category_names
     return pending_category_names unless pending_category_names.nil?
@@ -47,6 +49,12 @@ class Recipe < ApplicationRecord
   scope :sorted, -> { order(name: :asc) }
 
   private
+
+  def retain_meal_dish_names
+    meal_dishes.each do |dish|
+      dish.update!(name: dish.display_name, recipe: nil)
+    end
+  end
 
   def attach_image_from_url
     return unless url?(image_src)
