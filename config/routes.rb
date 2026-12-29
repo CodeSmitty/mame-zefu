@@ -7,6 +7,7 @@ Rails.application.routes.draw do # rubocop:disable Metrics/BlockLength
     resources :users, only: %i[index show edit update]
     resources :recipes, only: %i[index show]
     resources :categories, only: %i[index show]
+    resources :meals, only: %i[index show]
 
     root to: 'users#index'
   end
