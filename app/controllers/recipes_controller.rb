@@ -82,11 +82,12 @@ class RecipesController < ApplicationController # rubocop:disable Metrics/ClassL
 
   # GET /recipes or /recipes.json
   def index
+    @sort = remembered_sort
     @recipes = policy_scope(Recipe)
                .with_text(params[:query])
                .in_categories(params[:category_names])
                .filter_by_favorite(params[:is_favorite] == 'true')
-               .sorted
+               .sorted(@sort)
   end
 
   # GET /recipes/1 or /recipes/1.json
@@ -150,6 +151,11 @@ class RecipesController < ApplicationController # rubocop:disable Metrics/ClassL
   end
 
   private
+
+  def remembered_sort
+    cookies.permanent[:recipe_sort] = params[:sort] if Recipe::SORTS.include?(params[:sort])
+    cookies[:recipe_sort]
+  end
 
   def assign_preview_name(source)
     return if @recipe.name.present?

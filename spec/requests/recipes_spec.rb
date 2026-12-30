@@ -60,6 +60,51 @@ RSpec.describe 'Recipes' do
       expect(response.body).not_to include(recipe.name)
     end
 
+    context 'when choosing a sort order' do
+      before do
+        recipe.update!(name: 'Apple pie', updated_at: 1.day.ago)
+        create(:recipe, user: user, name: 'Zucchini bread')
+      end
+
+      def listed_names
+        Capybara.string(response.body).all('#recipes a.recipe').map { |link| link.text.strip }
+      end
+
+      it 'sorts by name by default' do
+        get recipes_path(as: user)
+
+        expect(listed_names).to eq(['Apple pie', 'Zucchini bread'])
+      end
+
+      it 'sorts by most recently updated' do
+        get recipes_path(sort: 'recent', as: user)
+
+        expect(listed_names).to eq(['Zucchini bread', 'Apple pie'])
+      end
+
+      it 'remembers the previous selection' do
+        get recipes_path(sort: 'recent', as: user)
+        get recipes_path(as: user)
+
+        expect(listed_names).to eq(['Zucchini bread', 'Apple pie'])
+      end
+
+      it 'can switch back to name order' do
+        get recipes_path(sort: 'recent', as: user)
+        get recipes_path(sort: 'name', as: user)
+        get recipes_path(as: user)
+
+        expect(listed_names).to eq(['Apple pie', 'Zucchini bread'])
+      end
+
+      it 'ignores unknown values' do
+        get recipes_path(sort: 'recent', as: user)
+        get recipes_path(sort: 'bogus', as: user)
+
+        expect(listed_names).to eq(['Zucchini bread', 'Apple pie'])
+      end
+    end
+
     context 'when unauthenticated' do
       it 'redirects to login' do
         get '/recipes'
