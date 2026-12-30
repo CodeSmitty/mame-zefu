@@ -46,7 +46,9 @@ class Recipe < ApplicationRecord
   scope :is_favorite, -> { where(is_favorite: true) }
   scope :filter_by_favorite, ->(filter) { where(is_favorite: true) if filter }
 
-  scope :sorted, -> { order(name: :asc) }
+  SORTS = %w[name recent].freeze
+
+  scope :sorted, ->(sort = nil) { sort == 'recent' ? order(updated_at: :desc, id: :desc) : order(name: :asc) }
 
   private
 
