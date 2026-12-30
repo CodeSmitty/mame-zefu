@@ -1,0 +1,11 @@
+<ul>
+  <% field.data.includes(:recipe).to_a.each do |dish| %>
+    <li>
+      <% if dish.recipe.present? %>
+        <%= link_to dish.display_name, admin_recipe_path(dish.recipe) %>
+      <% else %>
+        <%= dish.display_name %>
+      <% end %>
+    </li>
+  <% end %>
+</ul>
